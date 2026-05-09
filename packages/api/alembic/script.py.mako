@@ -1,0 +1,3 @@
+"""
+Alembic script mako template.
+"""

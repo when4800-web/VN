@@ -1,0 +1,23 @@
+{
+  "name": "velor-nuit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Velor Nuit — Travel Photography Social Platform",
+  "workspaces": [
+    "packages/web"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=packages/web",
+    "dev:api": "cd packages/api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
+    "build:web": "npm run build --workspace=packages/web",
+    "lint:web": "npm run lint --workspace=packages/web",
+    "test:api": "cd packages/api && pytest",
+    "setup:db": "cd packages/api && python scripts/setup_db.py",
+    "migrate": "cd packages/api && alembic upgrade head",
+    "migrate:create": "cd packages/api && alembic revision --autogenerate -m"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

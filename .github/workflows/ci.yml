@@ -1,0 +1,74 @@
+name: Velor Nuit CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Backend: FastAPI ───────────────────────────────────────
+  backend:
+    name: Backend (FastAPI)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:15-3.3
+        env:
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: velornuit_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    defaults:
+      run:
+        working-directory: packages/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Lint (ruff)
+        run: ruff check app/
+      - name: Type check (mypy)
+        run: mypy app/ --ignore-missing-imports
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:ci_password@localhost:5432/velornuit_test
+          DATABASE_URL_SYNC: postgresql://postgres:ci_password@localhost:5432/velornuit_test
+          SECRET_KEY: ci_test_secret_key_32_bytes_long_!
+          REDIS_URL: redis://localhost:6379/0
+        run: pytest tests/ -v --cov=app --cov-report=term-missing
+
+  # ── Frontend: Next.js ──────────────────────────────────────
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: packages/web/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/v1
+          NEXT_PUBLIC_MAPBOX_TOKEN: pk.test

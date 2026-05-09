@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS Custom Properties ─────────────────────────────────────────────────── */
+:root {
+  --font-playfair: 'Playfair Display', Georgia, serif;
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --font-jetbrains: 'JetBrains Mono', Menlo, monospace;
+
+  --color-bg: #0A0A0F;
+  --color-surface: #131318;
+  --color-gold: #C5A96A;
+  --color-teal: #7B9EAD;
+  --color-text: #F0EDE8;
+  --color-muted: #8A8790;
+
+  --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Base Styles ────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #0A0A0F;
+  color: #F0EDE8;
+  font-family: var(--font-inter);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0F;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A2A35;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C5A96A40;
+}
+
+/* ── Selection ──────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(197, 169, 106, 0.2);
+  color: #C5A96A;
+}
+
+/* ── Typography Utilities ───────────────────────────────────────────────────── */
+@layer utilities {
+  .font-display {
+    font-family: var(--font-playfair);
+  }
+  .font-mono-vn {
+    font-family: var(--font-jetbrains);
+  }
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #C5A96A 0%, #D4BF8A 50%, #9E8045 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ── Component Utilities ────────────────────────────────────────────────────── */
+@layer components {
+  /* Glass morphism card */
+  .vn-card {
+    @apply bg-vn-surface border border-vn-border rounded-vn-lg;
+    backdrop-filter: blur(12px);
+    transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+  }
+  .vn-card:hover {
+    @apply shadow-vn-card-hover;
+    transform: translateY(-2px);
+  }
+
+  /* Gold accent button */
+  .btn-gold {
+    @apply bg-vn-gold text-vn-bg font-sans font-medium px-6 py-3 rounded-vn-md;
+    transition: all var(--transition-smooth);
+  }
+  .btn-gold:hover {
+    @apply bg-vn-gold-light shadow-vn-glow-gold;
+    transform: translateY(-1px);
+  }
+  .btn-gold:active {
+    transform: translateY(0);
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply border border-vn-border text-vn-text font-sans font-medium px-6 py-3 rounded-vn-md;
+    transition: all var(--transition-smooth);
+  }
+  .btn-ghost:hover {
+    @apply border-vn-gold text-vn-gold;
+  }
+
+  /* Input field */
+  .vn-input {
+    @apply w-full bg-vn-surface-2 border border-vn-border rounded-vn-md px-4 py-3;
+    @apply text-vn-text placeholder-vn-text-muted font-sans text-sm;
+    @apply focus:outline-none focus:border-vn-gold focus:ring-1 focus:ring-vn-gold/20;
+    transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+  }
+
+  /* Label */
+  .vn-label {
+    @apply block text-vn-text-muted text-xs font-medium uppercase tracking-widest mb-2;
+  }
+
+  /* Tag / badge */
+  .vn-badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium;
+    @apply bg-vn-surface border border-vn-border text-vn-text-muted;
+  }
+  .vn-badge-gold {
+    @apply vn-badge border-vn-gold/30 text-vn-gold bg-vn-gold/10;
+  }
+  .vn-badge-teal {
+    @apply vn-badge border-vn-teal/30 text-vn-teal bg-vn-teal/10;
+  }
+
+  /* Divider */
+  .vn-divider {
+    @apply border-t border-vn-border;
+  }
+
+  /* Skeleton shimmer */
+  .vn-skeleton {
+    @apply bg-vn-surface-2 rounded-vn-md;
+    background: linear-gradient(90deg, #131318 25%, #1C1C24 50%, #131318 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+}
+
+/* ── Mapbox overrides ───────────────────────────────────────────────────────── */
+.mapboxgl-ctrl-bottom-left,
+.mapboxgl-ctrl-bottom-right {
+  display: none !important;
+}
+.mapboxgl-popup-content {
+  background: #131318 !important;
+  border: 1px solid #2A2A35 !important;
+  border-radius: 12px !important;
+  padding: 0 !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
+}
+.mapboxgl-popup-tip {
+  display: none !important;
+}
